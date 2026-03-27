@@ -6,7 +6,7 @@
     <title>Flight Information Board</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -21,9 +21,8 @@
         }
 
         body {
-            background-color: #0a0a0a;
-            font-family: 'Share Tech Mono', monospace;
-            color: #ffb000;
+            background: linear-gradient(180deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+            font-family: 'Bebas Neue', 'Oswald', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -32,393 +31,793 @@
             position: relative;
         }
 
-        /* Scanline effect */
-        body::before {
+        /* Board container with bezel */
+        .board-wrapper {
+            background: linear-gradient(145deg, #3a3a3a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            border: 8px solid #333;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.05),
+                inset 0 -2px 4px rgba(0,0,0,0.5),
+                0 10px 40px rgba(0,0,0,0.8),
+                0 0 0 2px #222;
+            position: relative;
+        }
+
+        /* Bevel effect on frame */
+        .board-wrapper::before {
             content: '';
-            position: fixed;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 6px;
+            border: 2px solid rgba(255,255,255,0.08);
+            pointer-events: none;
+        }
+
+        /* Scanlines overlay */
+        .scanlines {
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: repeating-linear-gradient(
                 0deg,
-                rgba(0, 0, 0, 0.15),
-                rgba(0, 0, 0, 0.15) 1px,
-                transparent 1px,
-                transparent 2px
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.1) 2px,
+                rgba(0, 0, 0, 0.1) 4px
             );
             pointer-events: none;
-            z-index: 1000;
+            z-index: 100;
+            border-radius: 6px;
         }
 
-        /* CRT flicker */
-        body::after {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 176, 0, 0.02);
-            pointer-events: none;
-            z-index: 999;
-            animation: flicker 0.1s infinite;
-        }
-
-        @keyframes flicker {
-            0%, 100% { opacity: 0.97; }
-            50% { opacity: 1; }
-        }
-
+        /* Header */
         .header {
-            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-size: clamp(1.2rem, 3vw, 2rem);
             text-transform: uppercase;
-            letter-spacing: 0.5em;
-            margin-bottom: 2rem;
-            text-shadow: 
-                0 0 5px #ffb000,
-                0 0 10px #ffb000,
-                0 0 20px #ff8c00,
-                0 0 40px #ff6600;
-            animation: glow 2s ease-in-out infinite alternate;
+            letter-spacing: 0.4em;
+            margin-bottom: 1.5rem;
+            color: #f5f5dc;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
         }
 
-        @keyframes glow {
-            from {
-                text-shadow: 
-                    0 0 5px #ffb000,
-                    0 0 10px #ffb000,
-                    0 0 20px #ff8c00,
-                    0 0 40px #ff6600;
-            }
-            to {
-                text-shadow: 
-                    0 0 10px #ffb000,
-                    0 0 20px #ffb000,
-                    0 0 30px #ff8c00,
-                    0 0 50px #ff6600;
-            }
+        .header::before,
+        .header::after {
+            content: '';
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #555, transparent);
+        }
+
+        /* Clock Section */
+        .clock-section {
+            background: #0d0d0d;
+            border: 3px solid #333;
+            border-radius: 8px;
+            padding: 15px 25px;
+            margin-bottom: 2rem;
+            box-shadow: 
+                inset 0 2px 8px rgba(0,0,0,0.8),
+                0 2px 4px rgba(255,255,255,0.05);
         }
 
         .clock-container {
-            text-align: center;
-            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
         }
 
-        .clock {
-            font-size: clamp(4rem, 15vw, 10rem);
-            letter-spacing: 0.1em;
-            text-shadow: 
-                0 0 10px #ffb000,
-                0 0 20px #ffb000,
-                0 0 40px #ff8c00,
-                0 0 80px #ff6600,
-                0 0 100px #ff4500;
+        .clock-group {
+            display: flex;
+            gap: 3px;
         }
 
-        .date {
-            font-size: clamp(1rem, 3vw, 1.5rem);
-            letter-spacing: 0.3em;
-            margin-top: 1rem;
-            opacity: 0.8;
-            text-shadow: 
-                0 0 5px #ffb000,
-                0 0 10px #ff8c00;
+        .colon {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: #f5f5dc;
+            align-self: center;
+            padding: 0 5px;
+            line-height: 1;
         }
 
-        .flights-container {
-            width: 90%;
-            max-width: 1000px;
-            border: 2px solid #ffb000;
-            border-radius: 5px;
-            padding: 1rem;
-            background: rgba(255, 176, 0, 0.03);
-            box-shadow: 
-                0 0 10px rgba(255, 176, 0, 0.3),
-                inset 0 0 30px rgba(255, 176, 0, 0.05);
-        }
-
-        .flights-header {
-            display: grid;
-            grid-template-columns: 1fr 2fr 1fr 1fr;
-            gap: 1rem;
-            padding: 0.5rem 1rem;
-            font-size: clamp(0.8rem, 2vw, 1rem);
-            letter-spacing: 0.2em;
-            border-bottom: 1px solid rgba(255, 176, 0, 0.5);
-            text-shadow: 
-                0 0 5px #ffb000,
-                0 0 10px #ff8c00;
-        }
-
-        .flights-list {
+        /* Split-flap cell base */
+        .flip-cell {
+            width: clamp(35px, 7vw, 55px);
+            height: clamp(50px, 10vw, 75px);
+            perspective: 400px;
             position: relative;
-            height: clamp(200px, 40vh, 350px);
+        }
+
+        .flip-cell.wide {
+            width: clamp(45px, 9vw, 70px);
+        }
+
+        .flip-cell.narrow {
+            width: clamp(25px, 5vw, 38px);
+        }
+
+        .flip-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 1.1);
+        }
+
+        .flip-inner.flipping {
+            animation: flipDown 0.35s cubic-bezier(0.25, 0.46, 0.45, 1.1);
+        }
+
+        .flip-cell .front,
+        .flip-cell .back {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', 'Oswald', sans-serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: #f5f5dc;
+            backface-visibility: hidden;
             overflow: hidden;
         }
 
+        .flip-cell .front {
+            top: 0;
+            background: linear-gradient(180deg, #3d3d3d 0%, #2a2a2a 100%);
+            border-radius: 4px 4px 0 0;
+            border: 1px solid #222;
+            border-bottom: none;
+            box-shadow: 
+                inset 0 1px 0 rgba(255,255,255,0.1),
+                inset 0 -1px 0 rgba(0,0,0,0.3);
+            transform-origin: bottom center;
+        }
+
+        .flip-cell .back {
+            bottom: 0;
+            background: linear-gradient(180deg, #3d3d3d 0%, #2a2a2a 100%);
+            border-radius: 0 0 4px 4px;
+            border: 1px solid #222;
+            border-top: none;
+            box-shadow: 
+                inset 0 1px 0 rgba(0,0,0,0.3),
+                inset 0 -1px 0 rgba(255,255,255,0.05);
+            transform-origin: top center;
+            transform: rotateX(180deg);
+        }
+
+        /* Card slot effect */
+        .flip-cell::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -1px;
+            right: -1px;
+            height: 4px;
+            background: #111;
+            z-index: 10;
+            transform: translateY(-50%);
+        }
+
+        @keyframes flipDown {
+            0% { 
+                transform: rotateX(0deg);
+            }
+            50% { 
+                transform: rotateX(-90deg);
+            }
+            51% {
+                transform: rotateX(-90deg);
+            }
+            100% { 
+                transform: rotateX(0deg);
+            }
+        }
+
+        /* Date display */
+        .date-display {
+            text-align: center;
+            margin-top: 10px;
+            font-size: clamp(0.7rem, 1.5vw, 1rem);
+            letter-spacing: 0.3em;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Flights Board */
+        .flights-board {
+            background: #0d0d0d;
+            border: 3px solid #333;
+            border-radius: 8px;
+            padding: 10px 15px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        /* Board Header */
+        .board-header {
+            display: grid;
+            grid-template-columns: var(--flight-cols, 1.2fr 3fr 1.2fr 1.3fr);
+            gap: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #333;
+        }
+
+        .board-header span {
+            font-size: clamp(0.7rem, 1.5vw, 0.95rem);
+            letter-spacing: 0.2em;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Flight Row */
         .flight-row {
             display: grid;
-            grid-template-columns: 1fr 2fr 1fr 1fr;
-            gap: 1rem;
-            padding: 1rem;
-            font-size: clamp(1rem, 2.5vw, 1.4rem);
-            letter-spacing: 0.1em;
-            text-shadow: 
-                0 0 5px #ffb000,
-                0 0 10px #ff8c00;
-            opacity: 0;
-            transform: translateY(-100%);
+            grid-template-columns: var(--flight-cols, 1.2fr 3fr 1.2fr 1.3fr);
+            gap: 8px;
+            padding: 6px 12px;
+            align-items: stretch;
+            min-height: 50px;
+        }
+
+        .flight-row + .flight-row {
+            border-top: 1px solid #222;
+        }
+
+        /* Character cell for text */
+        .char-cell {
+            display: inline-flex;
+            gap: 2px;
+        }
+
+        .mini-cell {
+            width: clamp(14px, 2.5vw, 20px);
+            height: clamp(20px, 3.5vw, 30px);
+            perspective: 200px;
+            position: relative;
+        }
+
+        .mini-cell .mini-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 1.05);
+        }
+
+        .mini-cell .mini-inner.flipping {
+            animation: miniFlip 0.3s cubic-bezier(0.25, 0.46, 0.45, 1.05);
+        }
+
+        .mini-cell .mini-front,
+        .mini-cell .mini-back {
             position: absolute;
             width: 100%;
-            left: 0;
-        }
-
-        .flight-row.active {
-            animation: slotMachine 0.6s ease-out forwards;
-        }
-
-        .flight-row.exit {
-            animation: slotMachineExit 0.4s ease-in forwards;
-        }
-
-        @keyframes slotMachine {
-            0% {
-                opacity: 0;
-                transform: translateY(-100%) rotateX(90deg);
-            }
-            50% {
-                opacity: 1;
-                transform: translateY(10%) rotateX(-10deg);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) rotateX(0deg);
-            }
-        }
-
-        @keyframes slotMachineExit {
-            0% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(-100%);
-            }
-        }
-
-        .flight-number {
-            font-weight: bold;
-        }
-
-        .flight-destination {
+            height: 50%;
             display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', 'Oswald', sans-serif;
+            font-size: clamp(0.8rem, 1.8vw, 1.3rem);
+            color: #f5f5dc;
+            backface-visibility: hidden;
+            overflow: hidden;
+            border-radius: 2px;
         }
 
-        .city-name {
-            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        .mini-cell .mini-front {
+            top: 0;
+            background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+            border: 1px solid #333;
+            border-bottom: none;
+            transform-origin: bottom center;
         }
 
-        .airport-code {
-            font-size: clamp(0.8rem, 2vw, 1rem);
-            opacity: 0.7;
+        .mini-cell .mini-back {
+            bottom: 0;
+            background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+            border: 1px solid #333;
+            border-top: none;
+            transform-origin: top center;
+            transform: rotateX(180deg);
         }
 
-        .flight-time {
-            font-size: clamp(1rem, 2.5vw, 1.3rem);
+        .mini-cell::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #111;
+            z-index: 5;
+            transform: translateY(-50%);
         }
 
-        .flight-status {
-            text-align: right;
-            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        @keyframes miniFlip {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(-90deg); }
+            51% { transform: rotateX(-90deg); }
+            100% { transform: rotateX(0deg); }
         }
 
-        .status-on-time {
-            color: #00ff00;
-            text-shadow: 
-                0 0 5px #00ff00,
-                0 0 10px #00ff00;
+        /* Status styling */
+        .status-cell {
+            display: flex;
+            justify-content: flex-end;
         }
 
-        .status-delayed {
-            color: #ff4444;
-            text-shadow: 
-                0 0 5px #ff4444,
-                0 0 10px #ff4444;
-            animation: blink 1s infinite;
+        .status-cell .mini-front,
+        .status-cell .mini-back {
+            font-size: clamp(0.65rem, 1.4vw, 1rem);
+            letter-spacing: 0.05em;
         }
 
-        .status-boarding {
-            color: #00ffff;
-            text-shadow: 
-                0 0 5px #00ffff,
-                0 0 10px #00ffff;
-            animation: blink 0.5s infinite;
+        .status-on-time .mini-front,
+        .status-on-time .mini-back {
+            color: #4ade80;
         }
 
-        .status-departed {
-            color: #888888;
-            text-shadow: none;
-            opacity: 0.6;
+        .status-delayed .mini-front,
+        .status-delayed .mini-back {
+            color: #fbbf24;
         }
 
-        .status-cancelled {
-            color: #ff0000;
-            text-shadow: 
-                0 0 5px #ff0000,
-                0 0 15px #ff0000;
+        .status-boarding .mini-front,
+        .status-boarding .mini-back {
+            color: #fbbf24;
         }
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+        .status-departed .mini-front,
+        .status-departed .mini-back {
+            color: #9ca3af;
         }
 
-        @media (max-width: 600px) {
-            .flights-header, .flight-row {
-                grid-template-columns: 1fr 1fr 1fr;
-                gap: 0.5rem;
-                padding: 0.5rem;
+        .status-closed .mini-front,
+        .status-closed .mini-back {
+            color: #ef4444;
+        }
+
+        /* Flight destination styling */
+        .destination-cell {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .city-name-cell {
+            display: inline-flex;
+            gap: 2px;
+        }
+
+        .code-cell {
+            display: inline-flex;
+            gap: 2px;
+            opacity: 0.8;
+        }
+
+        .code-cell .mini-front,
+        .code-cell .mini-back {
+            font-size: clamp(0.7rem, 1.5vw, 1.1rem);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .board-wrapper {
+                padding: 15px 15px;
+                border-width: 5px;
             }
-            .flight-header::nth-child(4),
-            .flight-row .flight-status {
+            
+            .board-header span:nth-child(4),
+            .flight-row > div:last-child {
                 display: none;
             }
-            .flight-destination {
-                align-items: flex-start;
+            
+            .board-header,
+            .flight-row {
+                --flight-cols: 1.2fr 2.5fr 1fr;
+            }
+            
+            .mini-cell {
+                width: clamp(10px, 3vw, 16px);
+                height: clamp(16px, 4.5vw, 24px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mini-cell {
+                width: clamp(8px, 3.5vw, 12px);
+                height: clamp(12px, 5vw, 18px);
+            }
+            
+            .destination-cell {
+                gap: 8px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="header">Flight Information</div>
-    
-    <div class="clock-container">
-        <div class="clock" id="clock">00:00:00</div>
-        <div class="date" id="date">Loading...</div>
-    </div>
-
-    <div class="flights-container">
-        <div class="flights-header">
-            <div>FLIGHT</div>
-            <div>DESTINATION</div>
-            <div>DEPARTURE</div>
-            <div>STATUS</div>
+    <div class="board-wrapper">
+        <div class="scanlines"></div>
+        
+        <div class="header">Flight Information</div>
+        
+        <div class="clock-section">
+            <div class="clock-container" id="clock-display">
+                <!-- Clock will be generated here -->
+            </div>
+            <div class="date-display" id="date-display">Loading...</div>
         </div>
-        <div class="flights-list" id="flights-list">
-            <!-- Flights will be inserted here -->
+
+        <div class="flights-board">
+            <div class="board-header">
+                <span>Flight</span>
+                <span>Destination</span>
+                <span>Departure</span>
+                <span>Status</span>
+            </div>
+            <div class="flights-list" id="flights-list">
+                <!-- Flights will be generated here -->
+            </div>
         </div>
     </div>
 
     <script>
+        // Character sets for flip display
+        const DIGITS = '0123456789';
+        const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ';
+        const STATUS_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ -';
+
         // Flight data
         const flightsData = [
-            { number: 'UA 1234', city: 'New York', code: 'JFK', time: '21:45', status: 'ON TIME' },
-            { number: 'DL 567', city: 'Los Angeles', code: 'LAX', time: '22:10', status: 'BOARDING' },
-            { number: 'AA 890', city: 'Chicago', code: 'ORD', time: '22:30', status: 'DELAYED' },
-            { number: 'BA 178', city: 'London', code: 'LHR', time: '23:00', status: 'ON TIME' },
-            { number: 'LH 456', city: 'Frankfurt', code: 'FRA', time: '23:15', status: 'ON TIME' },
-            { number: 'AF 234', city: 'Paris', code: 'CDG', time: '23:45', status: 'DELAYED' },
-            { number: 'EK 512', city: 'Dubai', code: 'DXB', time: '00:30', status: 'ON TIME' },
-            { number: 'SQ 26', city: 'Singapore', code: 'SIN', time: '01:00', status: 'ON TIME' },
-            { number: 'QF 8', city: 'Sydney', code: 'SYD', time: '01:30', status: 'BOARDING' },
-            { number: 'JL 2', city: 'Tokyo', code: 'NRT', time: '02:00', status: 'ON TIME' },
-            { number: 'AC 1', city: 'Toronto', code: 'YYZ', time: '02:30', status: 'CANCELLED' },
-            { number: 'NH 6', city: 'Osaka', code: 'KIX', time: '03:00', status: 'DEPARTED' },
+            { number: 'UA1234', city: 'NEW YORK', code: 'JFK', time: '21:45', status: 'ON TIME' },
+            { number: 'DL0567', city: 'LOS ANGELES', code: 'LAX', time: '22:10', status: 'BOARDING' },
+            { number: 'AA0890', city: 'CHICAGO', code: 'ORD', time: '22:30', status: 'DELAYED' },
+            { number: 'BA0178', city: 'LONDON', code: 'LHR', time: '23:00', status: 'ON TIME' },
+            { number: 'LH0456', city: 'FRANKFURT', code: 'FRA', time: '23:15', status: 'ON TIME' },
+            { number: 'AF0234', city: 'PARIS', code: 'CDG', time: '23:45', status: 'DELAYED' },
+            { number: 'EK0512', city: 'DUBAI', code: 'DXB', time: '00:30', status: 'ON TIME' },
+            { number: 'SQ0026', city: 'SINGAPORE', code: 'SIN', time: '01:00', status: 'ON TIME' },
+            { number: 'QF0008', city: 'SYDNEY', code: 'SYD', time: '01:30', status: 'BOARDING' },
+            { number: 'JL0002', city: 'TOKYO', code: 'NRT', time: '02:00', status: 'ON TIME' },
+            { number: 'AC0001', city: 'TORONTO', code: 'YYZ', time: '02:30', status: 'DEPARTED' },
+            { number: 'NH0006', city: 'OSAKA', code: 'KIX', time: '03:00', status: 'CLOSED' },
         ];
 
-        function getStatusClass(status) {
-            const status_lower = status.toLowerCase().replace(' ', '-');
-            if (status_lower.includes('on-time')) return 'status-on-time';
-            if (status_lower.includes('delayed')) return 'status-delayed';
-            if (status_lower.includes('boarding')) return 'status-boarding';
-            if (status_lower.includes('departed')) return 'status-departed';
-            if (status_lower.includes('cancelled')) return 'status-cancelled';
-            return 'status-on-time';
+        // State
+        let currentFlights = [];
+        let currentFlightIndex = 0;
+        let previousClockValue = '';
+
+        // Create flip cell for clock
+        function createClockCell(char, className = '') {
+            const idx = DIGITS.indexOf(char);
+            const cell = document.createElement('div');
+            cell.className = `flip-cell ${className}`;
+            cell.innerHTML = `
+                <div class="flip-inner">
+                    <div class="front">${char}</div>
+                    <div class="back">${char}</div>
+                </div>
+            `;
+            cell.dataset.current = char;
+            return cell;
         }
 
-        function updateClock() {
+        // Create mini flip cell for flight rows
+        function createMiniCell(char, statusClass = '') {
+            const cell = document.createElement('div');
+            cell.className = `mini-cell ${statusClass}`;
+            cell.innerHTML = `
+                <div class="mini-inner">
+                    <div class="mini-front">${char}</div>
+                    <div class="mini-back">${char}</div>
+                </div>
+            `;
+            cell.dataset.current = char;
+            return cell;
+        }
+
+        // Create character cells from string
+        function createCharCells(text, cellCreator, statusClass = '') {
+            const container = document.createElement('span');
+            container.className = 'char-cell';
+            for (let char of text) {
+                container.appendChild(cellCreator(char, statusClass));
+            }
+            return container;
+        }
+
+        // Animate flip for a single cell
+        function animateFlip(cell, newChar, isClock = false) {
+            return new Promise(resolve => {
+                if (cell.dataset.current === newChar) {
+                    resolve();
+                    return;
+                }
+                
+                const inner = cell.querySelector(isClock ? '.flip-inner' : '.mini-inner');
+                const backEl = cell.querySelector(isClock ? '.back' : '.mini-back');
+                
+                backEl.textContent = newChar;
+                inner.classList.add('flipping');
+                
+                setTimeout(() => {
+                    const frontEl = cell.querySelector(isClock ? '.front' : '.mini-front');
+                    frontEl.textContent = newChar;
+                    cell.dataset.current = newChar;
+                    inner.classList.remove('flipping');
+                    resolve();
+                }, 350);
+            });
+        }
+
+        // Animate a string change with stagger
+        async function animateTextChange(container, newText, cellCreator, delayMs = 50, statusClass = '') {
+            const cells = container.querySelectorAll(cellCreator === createMiniCell ? '.mini-cell' : '.flip-cell');
+            const promises = [];
+            
+            for (let i = 0; i < newText.length; i++) {
+                const char = newText[i] || ' ';
+                const cell = cells[i];
+                if (cell && cell.dataset.current !== char) {
+                    promises.push(
+                        new Promise(resolve => {
+                            setTimeout(async () => {
+                                await animateFlip(cell, char, cellCreator === createClockCell);
+                                resolve();
+                            }, i * delayMs);
+                        })
+                    );
+                }
+            }
+            
+            await Promise.all(promises);
+        }
+
+        // Initialize clock display
+        function initClock() {
+            const container = document.getElementById('clock-display');
+            container.innerHTML = '';
+            
+            // Hours
+            const hoursGroup = document.createElement('div');
+            hoursGroup.className = 'clock-group';
+            hoursGroup.id = 'clock-hours';
+            for (let i = 0; i < 2; i++) {
+                hoursGroup.appendChild(createClockCell('0'));
+            }
+            container.appendChild(hoursGroup);
+            
+            // First colon
+            const colon1 = document.createElement('span');
+            colon1.className = 'colon';
+            colon1.textContent = ':';
+            container.appendChild(colon1);
+            
+            // Minutes
+            const minsGroup = document.createElement('div');
+            minsGroup.className = 'clock-group';
+            minsGroup.id = 'clock-mins';
+            for (let i = 0; i < 2; i++) {
+                minsGroup.appendChild(createClockCell('0'));
+            }
+            container.appendChild(minsGroup);
+            
+            // Second colon
+            const colon2 = document.createElement('span');
+            colon2.className = 'colon';
+            colon2.textContent = ':';
+            container.appendChild(colon2);
+            
+            // Seconds
+            const secsGroup = document.createElement('div');
+            secsGroup.className = 'clock-group';
+            secsGroup.id = 'clock-secs';
+            for (let i = 0; i < 2; i++) {
+                secsGroup.appendChild(createClockCell('0'));
+            }
+            container.appendChild(secsGroup);
+        }
+
+        // Update clock
+        async function updateClock() {
             const now = new Date();
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
             
+            const newValue = hours + minutes + seconds;
+            
+            // Only animate if value changed
+            if (newValue !== previousClockValue) {
+                const hourCells = document.querySelectorAll('#clock-hours .flip-cell');
+                const minCells = document.querySelectorAll('#clock-mins .flip-cell');
+                const secCells = document.querySelectorAll('#clock-secs .flip-cell');
+                
+                const allGroups = [
+                    { cells: hourCells, value: hours },
+                    { cells: minCells, value: minutes },
+                    { cells: secCells, value: seconds }
+                ];
+                
+                for (const group of allGroups) {
+                    for (let i = 0; i < 2; i++) {
+                        const cell = group.cells[i];
+                        const newChar = group.value[i];
+                        if (cell.dataset.current !== newChar) {
+                            setTimeout(() => animateFlip(cell, newChar, true), i * 50);
+                        }
+                    }
+                }
+                
+                previousClockValue = newValue;
+            }
+            
+            // Update date
             const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-            document.getElementById('date').textContent = now.toLocaleDateString('en-US', options).toUpperCase();
+            document.getElementById('date-display').textContent = 
+                now.toLocaleDateString('en-US', options).toUpperCase();
         }
 
-        let currentFlightIndex = 0;
-        let displayedFlights = [];
+        // Get status class
+        function getStatusClass(status) {
+            const s = status.toUpperCase();
+            if (s === 'ON TIME') return 'status-on-time';
+            if (s === 'DELAYED') return 'status-delayed';
+            if (s === 'BOARDING') return 'status-boarding';
+            if (s === 'DEPARTED') return 'status-departed';
+            if (s === 'CLOSED' || s === 'BOARDING CLOSED') return 'status-closed';
+            return 'status-on-time';
+        }
 
-        function createFlightRow(flight, index) {
+        // Create a flight row
+        function createFlightRow(flight, animate = false) {
             const row = document.createElement('div');
             row.className = 'flight-row';
-            row.innerHTML = `
-                <div class="flight-number">${flight.number}</div>
-                <div class="flight-destination">
-                    <span class="city-name">${flight.city}</span>
-                    <span class="airport-code">${flight.code}</span>
-                </div>
-                <div class="flight-time">${flight.time}</div>
-                <div class="flight-status ${getStatusClass(flight.status)}">${flight.status}</div>
-            `;
+            
+            // Flight number
+            const flightCell = document.createElement('div');
+            flightCell.className = 'flight-number';
+            flightCell.appendChild(createCharCells(flight.number, createMiniCell));
+            row.appendChild(flightCell);
+            
+            // Destination
+            const destCell = document.createElement('div');
+            destCell.className = 'destination-cell';
+            
+            const cityCell = document.createElement('span');
+            cityCell.className = 'city-name-cell';
+            cityCell.appendChild(createCharCells(flight.city, createMiniCell));
+            
+            const codeCell = document.createElement('span');
+            codeCell.className = 'code-cell';
+            codeCell.appendChild(createCharCells(flight.code, createMiniCell));
+            
+            destCell.appendChild(cityCell);
+            destCell.appendChild(codeCell);
+            row.appendChild(destCell);
+            
+            // Time
+            const timeCell = document.createElement('div');
+            timeCell.className = 'flight-time';
+            timeCell.appendChild(createCharCells(flight.time, createMiniCell));
+            row.appendChild(timeCell);
+            
+            // Status
+            const statusCell = document.createElement('div');
+            statusCell.className = `status-cell ${getStatusClass(flight.status)}`;
+            statusCell.appendChild(createCharCells(flight.status.padEnd(12, ' '), createMiniCell, getStatusClass(flight.status)));
+            row.appendChild(statusCell);
+            
             return row;
         }
 
-        function initializeFlights() {
+        // Initialize flights
+        function initFlights() {
             const container = document.getElementById('flights-list');
             container.innerHTML = '';
             
-            // Show first 5 flights initially
-            displayedFlights = flightsData.slice(0, 5);
-            displayedFlights.forEach((flight, index) => {
-                const row = createFlightRow(flight, index);
-                row.style.animationDelay = `${index * 0.1}s`;
-                row.classList.add('active');
-                container.appendChild(row);
+            currentFlights = flightsData.slice(0, 6);
+            currentFlights.forEach(flight => {
+                container.appendChild(createFlightRow(flight, true));
             });
         }
 
-        function rotateFlights() {
+        // Rotate flights with animation
+        async function rotateFlights() {
             const container = document.getElementById('flights-list');
-            const rows = container.querySelectorAll('.flight-row');
             
-            // Exit animation for first row
-            if (rows[0]) {
-                rows[0].classList.remove('active');
-                rows[0].classList.add('exit');
-                setTimeout(() => rows[0].remove(), 400);
+            // Get first row and animate it out (fade/slide)
+            const firstRow = container.querySelector('.flight-row');
+            if (firstRow) {
+                firstRow.style.transition = 'opacity 0.3s, transform 0.3s';
+                firstRow.style.opacity = '0';
+                firstRow.style.transform = 'translateY(-20px)';
+                
+                await new Promise(resolve => setTimeout(resolve, 300));
+                firstRow.remove();
             }
+            
+            // Add new flight at bottom
+            currentFlightIndex = (currentFlightIndex + 1) % flightsData.length;
+            const newFlight = flightsData[currentFlightIndex];
+            const newRow = createFlightRow(newFlight);
+            newRow.style.opacity = '0';
+            newRow.style.transform = 'translateY(20px)';
+            container.appendChild(newRow);
+            
+            // Trigger reflow
+            newRow.offsetHeight;
+            
+            // Animate in
+            await new Promise(resolve => setTimeout(resolve, 10));
+            newRow.style.transition = 'opacity 0.3s, transform 0.3s';
+            newRow.style.opacity = '1';
+            newRow.style.transform = 'translateY(0)';
+            
+            await new Promise(resolve => setTimeout(resolve, 300));
+            newRow.style.transition = '';
+        }
 
-            // Shift remaining rows
-            setTimeout(() => {
-                const remainingRows = container.querySelectorAll('.flight-row');
-                remainingRows.forEach(row => {
-                    row.style.transform = 'translateY(0)';
-                });
-
-                // Add new flight at the end
-                currentFlightIndex = (currentFlightIndex + 5) % flightsData.length;
-                const newFlight = flightsData[currentFlightIndex];
-                const newRow = createFlightRow(newFlight, 4);
-                newRow.classList.add('active');
-                container.appendChild(newRow);
-            }, 100);
+        // Random status change animation for demo
+        function randomStatusChange() {
+            const rows = document.querySelectorAll('.flight-row');
+            if (rows.length === 0) return;
+            
+            const randomRow = rows[Math.floor(Math.random() * rows.length)];
+            const statusCell = randomRow.querySelector('.status-cell');
+            if (!statusCell) return;
+            
+            const statuses = ['ON TIME', 'DELAYED', 'BOARDING', 'DEPARTED'];
+            const currentStatus = currentFlights[Array.from(rows).indexOf(randomRow)]?.status || 'ON TIME';
+            const newStatuses = statuses.filter(s => s !== currentStatus && s !== 'DEPARTED');
+            const newStatus = newStatuses[Math.floor(Math.random() * newStatuses.length)];
+            
+            // Update data
+            const rowIndex = Array.from(rows).indexOf(randomRow);
+            if (currentFlights[rowIndex]) {
+                currentFlights[rowIndex].status = newStatus;
+            }
+            
+            // Animate status change
+            const statusChars = statusCell.querySelectorAll('.mini-cell');
+            const newStatusPadded = newStatus.padEnd(12, ' ');
+            
+            statusChars.forEach((cell, i) => {
+                const newChar = newStatusPadded[i] || ' ';
+                if (cell.dataset.current !== newChar) {
+                    setTimeout(() => animateFlip(cell, newChar), i * 40);
+                }
+            });
         }
 
         // Initialize
+        initClock();
+        initFlights();
         updateClock();
-        initializeFlights();
-
+        
         // Update clock every second
         setInterval(updateClock, 1000);
-
-        // Rotate flights every 4 seconds
-        setInterval(rotateFlights, 4000);
+        
+        // Rotate flights every 5 seconds
+        setInterval(rotateFlights, 5000);
+        
+        // Random status changes for visual interest
+        setInterval(randomStatusChange, 3000);
     </script>
 </body>
 </html>
