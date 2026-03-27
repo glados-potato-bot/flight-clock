@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Information Board</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            font-family: 'Share Tech Mono', monospace;
+            color: #ffb000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Scanline effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* CRT flicker */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 176, 0, 0.02);
+            pointer-events: none;
+            z-index: 999;
+            animation: flicker 0.1s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 0.97; }
+            50% { opacity: 1; }
+        }
+
+        .header {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5em;
+            margin-bottom: 2rem;
+            text-shadow: 
+                0 0 5px #ffb000,
+                0 0 10px #ffb000,
+                0 0 20px #ff8c00,
+                0 0 40px #ff6600;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 
+                    0 0 5px #ffb000,
+                    0 0 10px #ffb000,
+                    0 0 20px #ff8c00,
+                    0 0 40px #ff6600;
+            }
+            to {
+                text-shadow: 
+                    0 0 10px #ffb000,
+                    0 0 20px #ffb000,
+                    0 0 30px #ff8c00,
+                    0 0 50px #ff6600;
+            }
+        }
+
+        .clock-container {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .clock {
+            font-size: clamp(4rem, 15vw, 10rem);
+            letter-spacing: 0.1em;
+            text-shadow: 
+                0 0 10px #ffb000,
+                0 0 20px #ffb000,
+                0 0 40px #ff8c00,
+                0 0 80px #ff6600,
+                0 0 100px #ff4500;
+        }
+
+        .date {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            letter-spacing: 0.3em;
+            margin-top: 1rem;
+            opacity: 0.8;
+            text-shadow: 
+                0 0 5px #ffb000,
+                0 0 10px #ff8c00;
+        }
+
+        .flights-container {
+            width: 90%;
+            max-width: 1000px;
+            border: 2px solid #ffb000;
+            border-radius: 5px;
+            padding: 1rem;
+            background: rgba(255, 176, 0, 0.03);
+            box-shadow: 
+                0 0 10px rgba(255, 176, 0, 0.3),
+                inset 0 0 30px rgba(255, 176, 0, 0.05);
+        }
+
+        .flights-header {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            letter-spacing: 0.2em;
+            border-bottom: 1px solid rgba(255, 176, 0, 0.5);
+            text-shadow: 
+                0 0 5px #ffb000,
+                0 0 10px #ff8c00;
+        }
+
+        .flights-list {
+            position: relative;
+            height: clamp(200px, 40vh, 350px);
+            overflow: hidden;
+        }
+
+        .flight-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            letter-spacing: 0.1em;
+            text-shadow: 
+                0 0 5px #ffb000,
+                0 0 10px #ff8c00;
+            opacity: 0;
+            transform: translateY(-100%);
+            position: absolute;
+            width: 100%;
+            left: 0;
+        }
+
+        .flight-row.active {
+            animation: slotMachine 0.6s ease-out forwards;
+        }
+
+        .flight-row.exit {
+            animation: slotMachineExit 0.4s ease-in forwards;
+        }
+
+        @keyframes slotMachine {
+            0% {
+                opacity: 0;
+                transform: translateY(-100%) rotateX(90deg);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(10%) rotateX(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+            }
+        }
+
+        @keyframes slotMachineExit {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100%);
+            }
+        }
+
+        .flight-number {
+            font-weight: bold;
+        }
+
+        .flight-destination {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .city-name {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        }
+
+        .airport-code {
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            opacity: 0.7;
+        }
+
+        .flight-time {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+        }
+
+        .flight-status {
+            text-align: right;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+
+        .status-on-time {
+            color: #00ff00;
+            text-shadow: 
+                0 0 5px #00ff00,
+                0 0 10px #00ff00;
+        }
+
+        .status-delayed {
+            color: #ff4444;
+            text-shadow: 
+                0 0 5px #ff4444,
+                0 0 10px #ff4444;
+            animation: blink 1s infinite;
+        }
+
+        .status-boarding {
+            color: #00ffff;
+            text-shadow: 
+                0 0 5px #00ffff,
+                0 0 10px #00ffff;
+            animation: blink 0.5s infinite;
+        }
+
+        .status-departed {
+            color: #888888;
+            text-shadow: none;
+            opacity: 0.6;
+        }
+
+        .status-cancelled {
+            color: #ff0000;
+            text-shadow: 
+                0 0 5px #ff0000,
+                0 0 15px #ff0000;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .flights-header, .flight-row {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+            .flight-header::nth-child(4),
+            .flight-row .flight-status {
+                display: none;
+            }
+            .flight-destination {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">Flight Information</div>
+    
+    <div class="clock-container">
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="date" id="date">Loading...</div>
+    </div>
+
+    <div class="flights-container">
+        <div class="flights-header">
+            <div>FLIGHT</div>
+            <div>DESTINATION</div>
+            <div>DEPARTURE</div>
+            <div>STATUS</div>
+        </div>
+        <div class="flights-list" id="flights-list">
+            <!-- Flights will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Flight data
+        const flightsData = [
+            { number: 'UA 1234', city: 'New York', code: 'JFK', time: '21:45', status: 'ON TIME' },
+            { number: 'DL 567', city: 'Los Angeles', code: 'LAX', time: '22:10', status: 'BOARDING' },
+            { number: 'AA 890', city: 'Chicago', code: 'ORD', time: '22:30', status: 'DELAYED' },
+            { number: 'BA 178', city: 'London', code: 'LHR', time: '23:00', status: 'ON TIME' },
+            { number: 'LH 456', city: 'Frankfurt', code: 'FRA', time: '23:15', status: 'ON TIME' },
+            { number: 'AF 234', city: 'Paris', code: 'CDG', time: '23:45', status: 'DELAYED' },
+            { number: 'EK 512', city: 'Dubai', code: 'DXB', time: '00:30', status: 'ON TIME' },
+            { number: 'SQ 26', city: 'Singapore', code: 'SIN', time: '01:00', status: 'ON TIME' },
+            { number: 'QF 8', city: 'Sydney', code: 'SYD', time: '01:30', status: 'BOARDING' },
+            { number: 'JL 2', city: 'Tokyo', code: 'NRT', time: '02:00', status: 'ON TIME' },
+            { number: 'AC 1', city: 'Toronto', code: 'YYZ', time: '02:30', status: 'CANCELLED' },
+            { number: 'NH 6', city: 'Osaka', code: 'KIX', time: '03:00', status: 'DEPARTED' },
+        ];
+
+        function getStatusClass(status) {
+            const status_lower = status.toLowerCase().replace(' ', '-');
+            if (status_lower.includes('on-time')) return 'status-on-time';
+            if (status_lower.includes('delayed')) return 'status-delayed';
+            if (status_lower.includes('boarding')) return 'status-boarding';
+            if (status_lower.includes('departed')) return 'status-departed';
+            if (status_lower.includes('cancelled')) return 'status-cancelled';
+            return 'status-on-time';
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+            
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', options).toUpperCase();
+        }
+
+        let currentFlightIndex = 0;
+        let displayedFlights = [];
+
+        function createFlightRow(flight, index) {
+            const row = document.createElement('div');
+            row.className = 'flight-row';
+            row.innerHTML = `
+                <div class="flight-number">${flight.number}</div>
+                <div class="flight-destination">
+                    <span class="city-name">${flight.city}</span>
+                    <span class="airport-code">${flight.code}</span>
+                </div>
+                <div class="flight-time">${flight.time}</div>
+                <div class="flight-status ${getStatusClass(flight.status)}">${flight.status}</div>
+            `;
+            return row;
+        }
+
+        function initializeFlights() {
+            const container = document.getElementById('flights-list');
+            container.innerHTML = '';
+            
+            // Show first 5 flights initially
+            displayedFlights = flightsData.slice(0, 5);
+            displayedFlights.forEach((flight, index) => {
+                const row = createFlightRow(flight, index);
+                row.style.animationDelay = `${index * 0.1}s`;
+                row.classList.add('active');
+                container.appendChild(row);
+            });
+        }
+
+        function rotateFlights() {
+            const container = document.getElementById('flights-list');
+            const rows = container.querySelectorAll('.flight-row');
+            
+            // Exit animation for first row
+            if (rows[0]) {
+                rows[0].classList.remove('active');
+                rows[0].classList.add('exit');
+                setTimeout(() => rows[0].remove(), 400);
+            }
+
+            // Shift remaining rows
+            setTimeout(() => {
+                const remainingRows = container.querySelectorAll('.flight-row');
+                remainingRows.forEach(row => {
+                    row.style.transform = 'translateY(0)';
+                });
+
+                // Add new flight at the end
+                currentFlightIndex = (currentFlightIndex + 5) % flightsData.length;
+                const newFlight = flightsData[currentFlightIndex];
+                const newRow = createFlightRow(newFlight, 4);
+                newRow.classList.add('active');
+                container.appendChild(newRow);
+            }, 100);
+        }
+
+        // Initialize
+        updateClock();
+        initializeFlights();
+
+        // Update clock every second
+        setInterval(updateClock, 1000);
+
+        // Rotate flights every 4 seconds
+        setInterval(rotateFlights, 4000);
+    </script>
+</body>
+</html>
